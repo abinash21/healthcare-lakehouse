@@ -39,6 +39,7 @@ healthcare-lakehouse/
     ├── 02_silver_transform.py
     ├── 03_gold_aggregations.py
     └── 04_data_quality_checks.py
+    └── Healthcare Lakehouse Visualization.lvdash.json
 ```
 
 ---
