@@ -1,0 +1,83 @@
+{
+  "project": "healthcare-lakehouse",
+  "catalog": "healthcare_catalog",
+  "schemas": {
+    "bronze": "bronze",
+    "silver": "silver",
+    "gold": "gold"
+  },
+  "raw_base_path": "/Volumes/healthcare_catalog/landing/raw",
+  "checkpoint_base_path": "/Volumes/healthcare_catalog/landing/checkpoints",
+  "tables": {
+    "bronze": {
+      "patients": "healthcare_catalog.bronze.patients_raw",
+      "encounters": "healthcare_catalog.bronze.encounters_raw",
+      "vitals": "healthcare_catalog.bronze.vitals_raw"
+    },
+    "silver": {
+      "patients": "healthcare_catalog.silver.patients",
+      "encounters": "healthcare_catalog.silver.encounters",
+      "vitals": "healthcare_catalog.silver.vitals"
+    },
+    "gold": {
+      "patient_summary": "healthcare_catalog.gold.patient_summary",
+      "readmission_risk": "healthcare_catalog.gold.readmission_risk",
+      "vitals_trend": "healthcare_catalog.gold.vitals_trend",
+      "encounter_volume_daily": "healthcare_catalog.gold.encounter_volume_daily"
+    }
+  },
+  "autoloader": {
+    "format": "csv",
+    "schema_hints": {
+      "patients": "patient_id STRING, first_name STRING, last_name STRING, dob DATE, gender STRING, blood_type STRING, email STRING, phone STRING, address STRING, created_at TIMESTAMP",
+      "encounters": "encounter_id STRING, patient_id STRING, encounter_date DATE, department STRING, diagnosis_code STRING, diagnosis_desc STRING, physician STRING, discharge_date DATE, created_at TIMESTAMP",
+      "vitals": "vital_id STRING, patient_id STRING, encounter_id STRING, recorded_at TIMESTAMP, heart_rate INT, systolic_bp INT, diastolic_bp INT, temperature DOUBLE, spo2 INT, weight_kg DOUBLE"
+    },
+    "trigger_mode": "AvailableNow"
+  },
+  "data_quality": {
+    "patients": {
+      "not_null_cols": [
+        "patient_id",
+        "first_name",
+        "last_name",
+        "dob"
+      ],
+      "unique_cols": [
+        "patient_id"
+      ]
+    },
+    "encounters": {
+      "not_null_cols": [
+        "encounter_id",
+        "patient_id",
+        "encounter_date"
+      ],
+      "unique_cols": [
+        "encounter_id"
+      ]
+    },
+    "vitals": {
+      "not_null_cols": [
+        "vital_id",
+        "patient_id",
+        "encounter_id",
+        "recorded_at"
+      ],
+      "range_checks": {
+        "heart_rate": [
+          30,
+          250
+        ],
+        "spo2": [
+          70,
+          100
+        ],
+        "systolic_bp": [
+          60,
+          250
+        ]
+      }
+    }
+  }
+}

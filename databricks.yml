@@ -1,0 +1,52 @@
+bundle:
+  name: healthcare-lakehouse
+
+workspace:
+  root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+
+targets:
+  dev:
+    default: true
+    resources:
+      jobs:
+        healthcare_pipeline:
+          name: healthcare_pipeline
+          max_concurrent_runs: 1
+
+          queue:
+            enabled: true
+
+          tasks:
+            - task_key: setup_unity_catalog
+              notebook_task:
+                notebook_path: ./src/00_setup_unity_catalog.py
+
+            - task_key: generate_sample_data
+              depends_on:
+                - task_key: setup_unity_catalog
+              notebook_task:
+                notebook_path: ./src/00b_generate_sample_data.py
+
+            - task_key: bronze_autoloader
+              depends_on:
+                - task_key: generate_sample_data
+              notebook_task:
+                notebook_path: ./src/01_bronze_autoloader.py
+
+            - task_key: silver_transform
+              depends_on:
+                - task_key: bronze_autoloader
+              notebook_task:
+                notebook_path: ./src/02_silver_transform.py
+
+            - task_key: gold_aggregations
+              depends_on:
+                - task_key: silver_transform
+              notebook_task:
+                notebook_path: ./src/03_gold_aggregations.py
+
+            - task_key: data_quality_checks
+              depends_on:
+                - task_key: gold_aggregations
+              notebook_task:
+                notebook_path: ./src/04_data_quality_checks.py

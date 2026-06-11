@@ -1,0 +1,872 @@
+{
+  "datasets": [
+    {
+      "name": "c83cbdeb",
+      "displayName": "Total Patients",
+      "queryLines": [
+        "SELECT\r\n",
+        "COUNT(*) AS total_patients\r\n",
+        "FROM healthcare_catalog.gold.patient_summary"
+      ],
+      "catalog": "healthcare_catalog",
+      "schema": "gold"
+    },
+    {
+      "name": "8e24ac1e",
+      "displayName": "Average Length of Stay",
+      "queryLines": [
+        "SELECT\r\n",
+        "ROUND(AVG(avg_length_of_stay_days),2) AS avg_los_days\r\n",
+        "FROM healthcare_catalog.gold.patient_summary"
+      ]
+    },
+    {
+      "name": "0074ef36",
+      "displayName": "Average Heart Rate",
+      "queryLines": [
+        "SELECT\r\n",
+        "ROUND(AVG(latest_heart_rate),1) AS avg_heart_rate\r\n",
+        "FROM healthcare_catalog.gold.patient_summary"
+      ]
+    },
+    {
+      "name": "8bf99efb",
+      "displayName": "Departments Visited",
+      "queryLines": [
+        "SELECT\r\n",
+        "COUNT(DISTINCT last_department) AS department_count\r\n",
+        "FROM healthcare_catalog.gold.patient_summary"
+      ]
+    },
+    {
+      "name": "59c3f939",
+      "displayName": "Encounter Volume Trend",
+      "queryLines": [
+        "SELECT\r\n",
+        "encounter_date,\r\n",
+        "SUM(encounter_count) AS total_encounters\r\n",
+        "FROM healthcare_catalog.gold.encounter_volume_daily\r\n",
+        "GROUP BY encounter_date\r\n",
+        "ORDER BY encounter_date"
+      ]
+    },
+    {
+      "name": "b50a1b67",
+      "displayName": "Heart Rate Trend",
+      "queryLines": [
+        "SELECT\r\n",
+        "week_start,\r\n",
+        "AVG(avg_heart_rate) AS avg_heart_rate\r\n",
+        "FROM healthcare_catalog.gold.vitals_trend\r\n",
+        "GROUP BY week_start\r\n",
+        "ORDER BY week_start"
+      ]
+    },
+    {
+      "name": "f40bacb0",
+      "displayName": "Department Encounter Volume",
+      "queryLines": [
+        "SELECT\r\n",
+        "department,\r\n",
+        "SUM(encounter_count) AS encounters\r\n",
+        "FROM healthcare_catalog.gold.encounter_volume_daily\r\n",
+        "GROUP BY department\r\n",
+        "ORDER BY encounters DESC"
+      ]
+    },
+    {
+      "name": "c1aa1387",
+      "displayName": "Age Band Distribution",
+      "queryLines": [
+        "SELECT\r\n",
+        "age_band,\r\n",
+        "COUNT(*) AS patient_count\r\n",
+        "FROM healthcare_catalog.gold.patient_summary\r\n",
+        "GROUP BY age_band\r\n",
+        "ORDER BY age_band"
+      ]
+    },
+    {
+      "name": "f181be95",
+      "displayName": "Gender Distribution",
+      "queryLines": [
+        "SELECT\r\n",
+        "gender,\r\n",
+        "COUNT(*) AS patient_count\r\n",
+        "FROM healthcare_catalog.gold.patient_summary\r\n",
+        "GROUP BY gender"
+      ]
+    },
+    {
+      "name": "28272d7f",
+      "displayName": "Blood Type Distribution",
+      "queryLines": [
+        "SELECT\r\n",
+        "blood_type,\r\n",
+        "COUNT(*) AS patient_count\r\n",
+        "FROM healthcare_catalog.gold.patient_summary\r\n",
+        "GROUP BY blood_type"
+      ]
+    },
+    {
+      "name": "b44b20d5",
+      "displayName": "Average LOS by Department",
+      "queryLines": [
+        "SELECT\r\n",
+        "department,\r\n",
+        "ROUND(AVG(avg_los_days),2) AS avg_los_days\r\n",
+        "FROM healthcare_catalog.gold.encounter_volume_daily\r\n",
+        "GROUP BY department\r\n",
+        "ORDER BY avg_los_days DESC"
+      ]
+    },
+    {
+      "name": "ae7befca",
+      "displayName": "Patient Summary Table",
+      "queryLines": [
+        "SELECT\r\n",
+        "patient_id,\r\n",
+        "first_name,\r\n",
+        "last_name,\r\n",
+        "age_years,\r\n",
+        "gender,\r\n",
+        "blood_type,\r\n",
+        "last_department,\r\n",
+        "latest_heart_rate,\r\n",
+        "latest_systolic_bp,\r\n",
+        "latest_diastolic_bp,\r\n",
+        "latest_spo2,\r\n",
+        "latest_temp_c\r\n",
+        "FROM healthcare_catalog.gold.patient_summary\r\n",
+        "ORDER BY patient_id"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "e9928161",
+      "displayName": "Dashboard",
+      "layout": [
+        {
+          "widget": {
+            "name": "total-pai",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c83cbdeb",
+                  "fields": [
+                    {
+                      "name": "sum(total_patients)",
+                      "expression": "SUM(`total_patients`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Total Patients"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_patients)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "avg-los",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "8e24ac1e",
+                  "fields": [
+                    {
+                      "name": "sum(avg_los_days)",
+                      "expression": "SUM(`avg_los_days`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Avg LOS"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(avg_los_days)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "avg-heart-rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "0074ef36",
+                  "fields": [
+                    {
+                      "name": "sum(avg_heart_rate)",
+                      "expression": "SUM(`avg_heart_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Avg Heart Rate"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(avg_heart_rate)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "departments",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "8bf99efb",
+                  "fields": [
+                    {
+                      "name": "sum(department_count)",
+                      "expression": "SUM(`department_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Departments"
+              },
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(department_count)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "encounter-volume-trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "59c3f939",
+                  "fields": [
+                    {
+                      "name": "monthly(encounter_date)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `encounter_date`)"
+                    },
+                    {
+                      "name": "sum(total_encounters)",
+                      "expression": "SUM(`total_encounters`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Encounter Volume Trend"
+              },
+              "mark": {
+                "colors": [
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 2
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 2
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 3
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 4
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 5
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 6
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 7
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 8
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 9
+                  },
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 10
+                  }
+                ]
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(encounter_date)",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(total_encounters)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 2,
+            "width": 12,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "heart-rate-trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b50a1b67",
+                  "fields": [
+                    {
+                      "name": "monthly(week_start)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `week_start`)"
+                    },
+                    {
+                      "name": "sum(avg_heart_rate)",
+                      "expression": "SUM(`avg_heart_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Heart Rate Trend"
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(week_start)",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(avg_heart_rate)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 6,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "department-encounter-volume",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "f40bacb0",
+                  "fields": [
+                    {
+                      "name": "department",
+                      "expression": "`department`"
+                    },
+                    {
+                      "name": "sum(encounters)",
+                      "expression": "SUM(`encounters`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Department Encounter Volume"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "department",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(encounters)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 6,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "age-band-distribution",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "c1aa1387",
+                  "fields": [
+                    {
+                      "name": "age_band",
+                      "expression": "`age_band`"
+                    },
+                    {
+                      "name": "sum(patient_count)",
+                      "expression": "SUM(`patient_count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Age Band Distribution"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "age_band",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(patient_count)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "gender-distribution",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "f181be95",
+                  "fields": [
+                    {
+                      "name": "sum(patient_count)",
+                      "expression": "SUM(`patient_count`)"
+                    },
+                    {
+                      "name": "gender",
+                      "expression": "`gender`"
+                    },
+                    {
+                      "name": "count(gender)",
+                      "expression": "COUNT(`gender`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Gender Distribution"
+              },
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(patient_count)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "gender",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "text": {
+                    "fieldName": "count(gender)"
+                  }
+                },
+                "extra": [
+                  {
+                    "fieldName": "gender"
+                  },
+                  {
+                    "fieldName": "sum(patient_count)"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 12,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "blood-type-distribution",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "28272d7f",
+                  "fields": [
+                    {
+                      "name": "sum(patient_count)",
+                      "expression": "SUM(`patient_count`)"
+                    },
+                    {
+                      "name": "blood_type",
+                      "expression": "`blood_type`"
+                    },
+                    {
+                      "name": "countdistinct(blood_type)",
+                      "expression": "COUNT(DISTINCT `blood_type`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Blood Type Distribution"
+              },
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(patient_count)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "blood_type",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true,
+                  "text": {
+                    "fieldName": "countdistinct(blood_type)"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 18,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "avg-los-by-department",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "b44b20d5",
+                  "fields": [
+                    {
+                      "name": "department",
+                      "expression": "`department`"
+                    },
+                    {
+                      "name": "sum(avg_los_days)",
+                      "expression": "SUM(`avg_los_days`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "showTitle": true,
+                "title": "Avg LOS by Department"
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "department",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(avg_los_days)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 18,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "patient-summary-table",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "ae7befca",
+                  "fields": [
+                    {
+                      "name": "patient_id",
+                      "expression": "`patient_id`"
+                    },
+                    {
+                      "name": "first_name",
+                      "expression": "`first_name`"
+                    },
+                    {
+                      "name": "last_name",
+                      "expression": "`last_name`"
+                    },
+                    {
+                      "name": "age_years",
+                      "expression": "`age_years`"
+                    },
+                    {
+                      "name": "gender",
+                      "expression": "`gender`"
+                    },
+                    {
+                      "name": "blood_type",
+                      "expression": "`blood_type`"
+                    },
+                    {
+                      "name": "last_department",
+                      "expression": "`last_department`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Patient Summary Table"
+              },
+              "widgetType": "table",
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "patient_id"
+                  },
+                  {
+                    "fieldName": "first_name"
+                  },
+                  {
+                    "fieldName": "last_name"
+                  },
+                  {
+                    "fieldName": "age_years"
+                  },
+                  {
+                    "fieldName": "gender"
+                  },
+                  {
+                    "fieldName": "blood_type"
+                  },
+                  {
+                    "fieldName": "last_department"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 24,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
